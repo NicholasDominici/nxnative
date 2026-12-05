@@ -12,6 +12,7 @@ targets:
       - path: ../../Sources/GameMenu.swift
       - path: ../../Sources/PrewarmUpload.swift
       - path: ../../Sources/LauncherSettings.swift
+      - path: ../../Sources/DmDSSkin.m
       - path: ../../Sources/DmGamepad.m
       - path: ../../Sources/front_ios.m
     dependencies:

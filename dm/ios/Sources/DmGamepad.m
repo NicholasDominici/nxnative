@@ -736,13 +736,7 @@ int front_web_touch(void);
         else if (c == C_STICK) {
             int idx = (int)(v >> 8);
             _stickNow[idx] = p;
-            if (idx == 0) {
-                CGFloat d = dist(p, _lCentre), R = [self stickR:0];
-                if (d > R) {
-                    CGPoint follow = CGPointMake(p.x - (p.x - _lCentre.x) * R / d, p.y - (p.y - _lCentre.y) * R / d);
-                    _lCentre = [self clampedLeftCenterForPoint:follow];
-                }
-            } else if (idx == 1) {
+            if (idx == 1) {
                 CGFloat d = dist(p, _rCentre), R = [self stickR:1];   // the right stick's centre follows a finger past its radius, so turning back responds at once
                 if (d > R) _rCentre = CGPointMake(p.x - (p.x - _rCentre.x) * R / d, p.y - (p.y - _rCentre.y) * R / d);
             }

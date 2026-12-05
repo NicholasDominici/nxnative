@@ -15,9 +15,9 @@ typedef NS_ENUM(NSInteger, DmDSSkinTheme) {
     DmDSSkinThemeOoT     = 3,
 };
 
-// Enlarged DS-mode ABXY constants (units scale with layout unit u).
-#define DM_DS_FACE_X   92.0
-#define DM_DS_PAD_Y    90.0
+// Unified DS-mode face & thumbstick constants (units scale with layout unit u).
+#define DM_DS_FACE_X   96.0
+#define DM_DS_PAD_Y    96.0
 #define DM_DS_FACE_GAP 54.0
 #define DM_DS_FACE_R   31.5
 
@@ -70,8 +70,12 @@ typedef struct {
 // Activate/deactivate DS-mode skin and rebuild cached Retina deck + button sprites when geometry changes.
 - (void)configureActive:(BOOL)active geometry:(DmDSSkinGeometry)geometry scale:(CGFloat)scale;
 
-// Fast per-input visual refresh: swaps pre-rendered sprite CGImages and updates stick position (no CG redraws).
-- (void)updateButtons:(uint64_t)buttons stickOffset:(CGPoint)stickOffset stickHeld:(BOOL)stickHeld gearActive:(BOOL)gearActive;
+// Fast per-input visual refresh: swaps pre-rendered sprite CGImages and moves the dynamic stick well + knob (no CG redraws).
+- (void)updateButtons:(uint64_t)buttons
+    stickCenterOffset:(CGPoint)stickCenterOffset
+          stickOffset:(CGPoint)stickOffset
+            stickHeld:(BOOL)stickHeld
+           gearActive:(BOOL)gearActive;
 @end
 
 NS_ASSUME_NONNULL_END

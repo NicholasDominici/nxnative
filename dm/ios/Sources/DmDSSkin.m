@@ -360,6 +360,8 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
     CALayer *_dpadLayer;
     UIImage *_dpadImg[5]; // 0=neutral, 1=up, 2=right, 3=down, 4=left
 
+    CALayer *_stickWellLayer;
+    UIImage *_stickWellImg;
     CAShapeLayer *_stickStemLayer;
     CALayer *_stickKnobLayer;
     UIImage *_stickKnobIdle;
@@ -394,7 +396,10 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
         _controlsLayer = [CALayer layer];
         [_rootLayer addSublayer:_controlsLayer];
 
-        // Stick stem + knob
+        // Dynamic stick well + stem + knob
+        _stickWellLayer = [CALayer layer];
+        [_controlsLayer addSublayer:_stickWellLayer];
+
         _stickStemLayer = [CAShapeLayer layer];
         _stickStemLayer.strokeColor = [UIColor colorWithWhite:0 alpha:0.52].CGColor;
         _stickStemLayer.lineCap = kCALineCapRound;
@@ -687,9 +692,21 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
             CGPathRelease(wp);
         }
 
-        // 8. Left stick concave dish (octagonal gate on Smash, compass ticks on TotK/OoT)
-        CGPoint sc = CGPointMake(_geom.stickCenter.x - ox, _geom.stickCenter.y - oy);
-        CGFloat sr = _geom.stickRingR;
+        // 8. Left stick concave dish is rendered on _stickWellLayer so it tracks dynamic stick recentering smoothly.
+    }];
+}
+
+- (UIImage *)renderStickWell {
+    CGFloat sr = _geom.stickRingR;
+    CGFloat pad = 8.0;
+    CGSize sz = CGSizeMake((sr + pad) * 2.0, (sr + pad) * 2.0);
+    CGPoint sc = CGPointMake(sz.width * 0.5, sz.height * 0.5);
+    UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat defaultFormat];
+    fmt.scale = _scale;
+    fmt.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:sz format:fmt];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *rc) {
+        CGContextRef ctx = rc.CGContext;
         const DmRGBA dishCols[3] = { _pal.stickWellBot, _pal.stickWellTop, rgba(0x000000, 0.68) };
         const CGFloat dishLocs[3] = { 0.0, 0.78, 1.0 };
 
@@ -1119,15 +1136,21 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
     [self placeSpriteLayer:_dpadLayer image:_dpadImg[0] center:_geom.dpadCenter];
     _dpadLayer.hidden = !_geom.showFull;
 
-    // Left stick knob + stem
+    // Left stick well + knob + stem
+    _stickWellImg = [self renderStickWell];
+    [self placeSpriteLayer:_stickWellLayer image:_stickWellImg center:_geom.stickCenter];
     _stickKnobIdle = [self renderStickKnobHeld:NO];
     _stickKnobHeld = [self renderStickKnobHeld:YES];
     [self placeSpriteLayer:_stickKnobLayer image:_stickKnobIdle center:_geom.stickCenter];
-    _stickStemLayer.lineWidth = _geom.stickKnobR * 0.48;
+    _stickStemLayer.lineWidth = _geom.stickKnobR * 0.44;
     _stickStemLayer.path = NULL;
 }
 
-- (void)updateButtons:(uint64_t)buttons stickOffset:(CGPoint)stickOffset stickHeld:(BOOL)stickHeld gearActive:(BOOL)gearActive {
+- (void)updateButtons:(uint64_t)buttons
+    stickCenterOffset:(CGPoint)stickCenterOffset
+          stickOffset:(CGPoint)stickOffset
+            stickHeld:(BOOL)stickHeld
+           gearActive:(BOOL)gearActive {
     if (!_active || !_hasGeom) return;
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
@@ -1156,7 +1179,9 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
         if (img) _dpadLayer.contents = (__bridge id)img.CGImage;
     }
 
-    CGPoint kx = CGPointMake(_geom.stickCenter.x + stickOffset.x, _geom.stickCenter.y + stickOffset.y);
+    CGPoint base = CGPointMake(_geom.stickCenter.x + stickCenterOffset.x, _geom.stickCenter.y + stickCenterOffset.y);
+    CGPoint kx = CGPointMake(base.x + stickOffset.x, base.y + stickOffset.y);
+    _stickWellLayer.position = base;
     _stickKnobLayer.position = kx;
     if (!_stateInitialized || stickHeld != _lastStickHeld) {
         UIImage *img = stickHeld ? _stickKnobHeld : _stickKnobIdle;
@@ -1164,7 +1189,7 @@ enum { SKIN_BTN_COUNT = 13, SKIN_BTN_GEAR = 12 };
     }
     if (hypot(stickOffset.x, stickOffset.y) > 1.5) {
         CGMutablePathRef sp = CGPathCreateMutable();
-        CGPathMoveToPoint(sp, NULL, _geom.stickCenter.x, _geom.stickCenter.y);
+        CGPathMoveToPoint(sp, NULL, base.x, base.y);
         CGPathAddLineToPoint(sp, NULL, kx.x, kx.y);
         _stickStemLayer.path = sp;
         CGPathRelease(sp);

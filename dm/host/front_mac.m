@@ -1562,6 +1562,7 @@ static void shot_take(void) {
 }
 @end
 static DmShotTarget *g_shot_target;
+#include "savestate_mac.h"
 
 @implementation DmCheatsPanel {
     NSPanel *_panel;              // created once in show, kept for the process's lifetime
@@ -2354,6 +2355,12 @@ void front_run(void (*guest)(void)) {
         reassign.target = v;
         reassign.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
         [[bar insertItemWithTitle:@"Controls" action:nil keyEquivalent:@"" atIndex:bar.numberOfItems - 1] setSubmenu:controls];
+        g_ss_target = [DmSaveStatesMenuTarget new];
+        NSMenu *statesMenu = [[NSMenu alloc] initWithTitle:@"States"];
+        NSMenuItem *ssGal = [statesMenu addItemWithTitle:@"Save States…" action:@selector(openGallery:) keyEquivalent:@"l"];
+        ssGal.keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagShift;
+        ssGal.target = g_ss_target;
+        [[bar insertItemWithTitle:@"States" action:nil keyEquivalent:@"" atIndex:bar.numberOfItems - 1] setSubmenu:statesMenu];
         g_shot_target = [DmShotTarget new];
         [wm addItem:NSMenuItem.separatorItem];
         NSMenuItem *ts = [wm addItemWithTitle:@"Take Screenshot" action:@selector(takeScreenshot:) keyEquivalent:@"s"];

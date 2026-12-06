@@ -67,9 +67,10 @@ private func gameMenuItems() -> [UIMenuElement] {
         upload.subtitle = PrewarmUpload.detail
         items.append(UIMenu(options: .displayInline, children: [upload]))
     }
-    // First, above the layout and the settings: it is the one mid-game action a player reaches for often
+    // First, above the layout and the settings: Save States gallery and Take Screenshot
+    let ssOpen = UIAction(title: "Save States", image: UIImage(systemName: "square.stack.3d.up.fill")) { _ in front_savestates_open() }
     let shot = UIAction(title: GameMenuText.screenshot.text, image: UIImage(systemName: "camera")) { _ in front_screenshot_take() }
-    items.insert(UIMenu(options: .displayInline, children: [shot]), at: 0)
+    items.insert(UIMenu(options: .displayInline, children: [ssOpen, shot]), at: 0)
     return items
 }
 
